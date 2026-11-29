@@ -1,5 +1,15 @@
-resource "aws_security_group" "db" { name_prefix="${var.name}-db-"; vpc_id=var.vpc_id; tags=var.tags }
-resource "aws_vpc_security_group_ingress_rule" "postgres" { security_group_id=aws_security_group.db.id; cidr_ipv4=var.client_cidr; from_port=5432; to_port=5432; ip_protocol="tcp" }
+resource "aws_security_group" "db" {
+  name_prefix = "${var.name}-db-"
+  vpc_id = var.vpc_id
+  tags = var.tags
+}
+resource "aws_vpc_security_group_ingress_rule" "postgres" {
+  security_group_id = aws_security_group.db.id
+  cidr_ipv4 = var.client_cidr
+  from_port = 5432
+  to_port = 5432
+  ip_protocol = "tcp"
+}
 resource "aws_rds_cluster" "this" {
   cluster_identifier = var.name
   engine = "aurora-postgresql"
