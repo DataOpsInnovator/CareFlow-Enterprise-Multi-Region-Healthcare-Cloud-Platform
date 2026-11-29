@@ -1,6 +1,5 @@
 module "vpc" {
-  source  = "terraform-aws-modules/vpc/aws"
-  version = "6.7.0"
+  source = "git::https://github.com/terraform-aws-modules/terraform-aws-vpc.git?ref=6b147b1ef0e83c74402b984a5c8e55f95c88cf36"
   name = var.name
   cidr = var.cidr
   azs  = var.azs
@@ -15,5 +14,8 @@ module "vpc" {
   create_database_subnet_group = true
   enable_flow_log = true
   flow_log_destination_type = "cloud-watch-logs"
+  create_flow_log_cloudwatch_log_group = true
+  create_flow_log_cloudwatch_iam_role = true
+  flow_log_cloudwatch_log_group_retention_in_days = 90
   tags = var.tags
 }

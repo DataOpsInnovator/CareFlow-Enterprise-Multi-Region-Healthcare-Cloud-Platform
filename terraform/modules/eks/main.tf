@@ -1,6 +1,5 @@
 module "eks" {
-  source = "terraform-aws-modules/eks/aws"
-  version = "21.24.2"
+  source = "git::https://github.com/terraform-aws-modules/terraform-aws-eks.git?ref=d386adc021dc370efe1bceb7991fbed6e9787c84"
   name = var.name
   kubernetes_version = var.kubernetes_version
   endpoint_public_access = false
@@ -8,6 +7,7 @@ module "eks" {
   vpc_id = var.vpc_id
   subnet_ids = var.subnet_ids
   enable_irsa = false
+  create_kms_key = false
   authentication_mode = "API_AND_CONFIG_MAP"
   enable_cluster_creator_admin_permissions = false
   encryption_config = { provider_key_arn = var.kms_key_arn, resources = ["secrets"] }

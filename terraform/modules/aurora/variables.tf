@@ -29,3 +29,9 @@ variable "tags" {
   type = map(string)
   default = {}
 }
+
+variable "parameter_group_family" {
+  description = "Approved Aurora PostgreSQL major version family; validate regional availability before deployment."
+  type        = string
+  default     = "aurora-postgresql16"
+}
