@@ -1,5 +1,5 @@
 variable "environment" {
-  type = string
+  type    = string
   default = "prod"
 }
 variable "region_short" {
@@ -24,10 +24,10 @@ variable "clinical_data_bucket" {
   type = string
 }
 variable "eks_access_entries" {
-  type = any
+  type    = any
   default = {}
 }
 variable "tags" {
-  type = map(string)
+  type    = map(string)
   default = {}
 }

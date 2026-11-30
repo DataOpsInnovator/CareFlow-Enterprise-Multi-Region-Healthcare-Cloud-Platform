@@ -56,7 +56,7 @@ resource "aws_rds_cluster" "this" {
   database_name                       = var.database_name
   master_username                     = var.master_username
   manage_master_user_password         = true
-  master_user_secret_kms_key_id        = var.kms_key_arn
+  master_user_secret_kms_key_id       = var.kms_key_arn
   iam_database_authentication_enabled = true
   db_cluster_parameter_group_name     = aws_rds_cluster_parameter_group.postgres.name
   db_subnet_group_name                = var.db_subnet_group_name
@@ -92,21 +92,21 @@ resource "aws_iam_role_policy_attachment" "monitoring" {
 }
 
 resource "aws_rds_cluster_instance" "this" {
-  count                               = 2
-  identifier                          = "${var.name}-${count.index + 1}"
-  cluster_identifier                  = aws_rds_cluster.this.id
-  instance_class                      = var.instance_class
-  engine                              = aws_rds_cluster.this.engine
-  engine_version                      = aws_rds_cluster.this.engine_version
-  publicly_accessible                 = false
-  auto_minor_version_upgrade          = true
-  monitoring_interval                 = 60
-  monitoring_role_arn                 = aws_iam_role.monitoring.arn
-  performance_insights_enabled        = true
-  performance_insights_kms_key_id     = var.kms_key_arn
+  count                                 = 2
+  identifier                            = "${var.name}-${count.index + 1}"
+  cluster_identifier                    = aws_rds_cluster.this.id
+  instance_class                        = var.instance_class
+  engine                                = aws_rds_cluster.this.engine
+  engine_version                        = aws_rds_cluster.this.engine_version
+  publicly_accessible                   = false
+  auto_minor_version_upgrade            = true
+  monitoring_interval                   = 60
+  monitoring_role_arn                   = aws_iam_role.monitoring.arn
+  performance_insights_enabled          = true
+  performance_insights_kms_key_id       = var.kms_key_arn
   performance_insights_retention_period = 7
-  depends_on                          = [aws_iam_role_policy_attachment.monitoring]
-  tags                                = var.tags
+  depends_on                            = [aws_iam_role_policy_attachment.monitoring]
+  tags                                  = var.tags
 }
 
 resource "aws_backup_vault" "database" {

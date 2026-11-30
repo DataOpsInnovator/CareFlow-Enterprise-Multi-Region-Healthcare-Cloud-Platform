@@ -14,19 +14,19 @@ variable "kms_key_arn" {
   type = string
 }
 variable "database_name" {
-  type = string
+  type    = string
   default = "careflow"
 }
 variable "master_username" {
-  type = string
+  type    = string
   default = "platformadmin"
 }
 variable "instance_class" {
-  type = string
+  type    = string
   default = "db.r7g.large"
 }
 variable "tags" {
-  type = map(string)
+  type    = map(string)
   default = {}
 }
 
