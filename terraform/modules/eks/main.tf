@@ -18,12 +18,27 @@ module "eks" {
     eks-pod-identity-agent = { most_recent = true, before_compute = true }
   }
   eks_managed_node_groups = {
+
+    # Dedicated system workloads
     system = {
       instance_types = var.system_instance_types
       min_size       = 2, desired_size = 3, max_size = 6
       capacity_type  = "ON_DEMAND"
       labels         = { workload = "system" }
       taints         = { CriticalAddonsOnly = { key = "CriticalAddonsOnly", value = "true", effect = "NO_SCHEDULE" } }
+    }
+
+    # Dedicated application workloads
+    application = {
+      instance_types = var.system_instance_types
+      min_size       = 2
+      desired_size   = 2
+      max_size       = 6
+      capacity_type  = "ON_DEMAND"
+
+      labels = {
+        workload = "application"
+      }
     }
   }
   access_entries = var.access_entries

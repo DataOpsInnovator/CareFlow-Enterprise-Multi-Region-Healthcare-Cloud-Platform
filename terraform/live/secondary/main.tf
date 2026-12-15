@@ -16,6 +16,7 @@ module "vpc" {
   private_subnets  = var.private_subnets
   public_subnets   = var.public_subnets
   database_subnets = var.database_subnets
+  kms_key_arn      = module.kms.key_arn
   tags             = local.tags
 }
 module "eks" {
@@ -28,13 +29,14 @@ module "eks" {
   tags           = local.tags
 }
 module "aurora" {
-  source               = "../../modules/aurora"
-  name                 = "${local.name}-db"
-  vpc_id               = module.vpc.vpc_id
-  client_cidr          = module.vpc.vpc_cidr_block
-  db_subnet_group_name = module.vpc.database_subnet_group
-  kms_key_arn          = module.kms.key_arn
-  tags                 = local.tags
+  source                   = "../../modules/aurora"
+  name                     = "${local.name}-db"
+  vpc_id                   = module.vpc.vpc_id
+  client_security_group_id = module.eks.node_security_group_id
+  db_subnet_group_name     = module.vpc.database_subnet_group
+  kms_key_arn              = module.kms.key_arn
+  parameter_group_family   = "aurora-postgresql16"
+  tags                     = local.tags
 }
 module "clinical_queue" {
   source      = "../../modules/sqs"
@@ -49,11 +51,12 @@ module "event_bus" {
   tags             = local.tags
 }
 module "clinical_data" {
-  source      = "../../modules/s3"
-  name        = var.clinical_data_bucket
-  kms_key_arn = module.kms.key_arn
-  object_lock = true
-  tags        = local.tags
+  source                 = "../../modules/s3"
+  name                   = var.clinical_data_bucket
+  kms_key_arn            = module.kms.key_arn
+  access_log_bucket_name = var.access_log_bucket_name
+  object_lock            = true
+  tags                   = local.tags
 }
 module "patient_api_ecr" {
   source      = "../../modules/ecr"

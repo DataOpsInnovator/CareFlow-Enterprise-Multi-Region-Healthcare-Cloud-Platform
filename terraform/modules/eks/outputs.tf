@@ -11,3 +11,7 @@ output "cluster_certificate_authority_data" {
 output "oidc_provider_arn" {
   value = module.eks.oidc_provider_arn
 }
+output "node_security_group_id" {
+  description = "Security group associated with EKS worker nodes"
+  value       = module.eks.node_security_group_id
+}

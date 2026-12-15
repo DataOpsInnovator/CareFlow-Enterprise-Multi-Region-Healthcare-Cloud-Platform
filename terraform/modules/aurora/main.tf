@@ -13,12 +13,13 @@ resource "aws_security_group" "db" {
   tags        = var.tags
 }
 resource "aws_vpc_security_group_ingress_rule" "postgres" {
-  description       = "PostgreSQL from the approved private client network"
-  security_group_id = aws_security_group.db.id
-  cidr_ipv4         = var.client_cidr
-  from_port         = 5432
-  to_port           = 5432
-  ip_protocol       = "tcp"
+  description                  = "PostgreSQL from authorized EKS nodes"
+  security_group_id            = aws_security_group.db.id
+  referenced_security_group_id = var.client_security_group_id
+
+  from_port   = 5432
+  to_port     = 5432
+  ip_protocol = "tcp"
 }
 
 resource "aws_rds_cluster_parameter_group" "postgres" {

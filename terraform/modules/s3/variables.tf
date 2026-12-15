@@ -12,3 +12,8 @@ variable "tags" {
   type    = map(string)
   default = {}
 }
+variable "access_log_bucket_name" {
+  description = "Existing same-region S3 bucket that receives server access logs"
+  type        = string
+  nullable    = false
+}

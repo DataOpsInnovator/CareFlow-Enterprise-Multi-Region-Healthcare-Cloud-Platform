@@ -1,24 +1,32 @@
+data "aws_caller_identity" "current" {}
+
 resource "aws_s3_bucket" "this" {
   bucket              = var.name
   object_lock_enabled = var.object_lock
   tags                = var.tags
 }
+
 resource "aws_s3_bucket_versioning" "this" {
   bucket = aws_s3_bucket.this.id
+
   versioning_configuration {
     status = "Enabled"
   }
 }
+
 resource "aws_s3_bucket_server_side_encryption_configuration" "this" {
   bucket = aws_s3_bucket.this.id
+
   rule {
     apply_server_side_encryption_by_default {
       sse_algorithm     = "aws:kms"
       kms_master_key_id = var.kms_key_arn
     }
+
     bucket_key_enabled = true
   }
 }
+
 resource "aws_s3_bucket_public_access_block" "this" {
   bucket                  = aws_s3_bucket.this.id
   block_public_acls       = true
@@ -26,34 +34,45 @@ resource "aws_s3_bucket_public_access_block" "this" {
   ignore_public_acls      = true
   restrict_public_buckets = true
 }
+
 resource "aws_s3_bucket_ownership_controls" "this" {
   bucket = aws_s3_bucket.this.id
+
   rule {
     object_ownership = "BucketOwnerEnforced"
   }
 }
+
 resource "aws_s3_bucket_lifecycle_configuration" "this" {
   bucket     = aws_s3_bucket.this.id
   depends_on = [aws_s3_bucket_versioning.this]
+
   rule {
     id     = "archive"
     status = "Enabled"
+
     filter {}
+
     transition {
       days          = 30
       storage_class = "STANDARD_IA"
     }
+
     transition {
       days          = 90
       storage_class = "GLACIER_IR"
     }
+
     noncurrent_version_expiration {
       noncurrent_days = 365
     }
   }
 }
+
+# Enforce HTTPS for all requests to the clinical-data bucket.
 resource "aws_s3_bucket_policy" "tls" {
   bucket = aws_s3_bucket.this.id
+
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [{
@@ -61,8 +80,56 @@ resource "aws_s3_bucket_policy" "tls" {
       Effect    = "Deny"
       Principal = "*"
       Action    = "s3:*"
-      Resource  = [aws_s3_bucket.this.arn, "${aws_s3_bucket.this.arn}/*"]
-      Condition = { Bool = { "aws:SecureTransport" = "false" } }
+      Resource = [
+        aws_s3_bucket.this.arn,
+        "${aws_s3_bucket.this.arn}/*"
+      ]
+      Condition = {
+        Bool = {
+          "aws:SecureTransport" = "false"
+        }
+      }
     }]
   })
+}
+
+# Permit the S3 logging service to write only this bucket's access logs.
+resource "aws_s3_bucket_policy" "access_logs" {
+  bucket = var.access_log_bucket_name
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Sid    = "AllowS3ServerAccessLogging"
+      Effect = "Allow"
+
+      Principal = {
+        Service = "logging.s3.amazonaws.com"
+      }
+
+      Action   = "s3:PutObject"
+      Resource = "arn:aws:s3:::${var.access_log_bucket_name}/clinical-data/*"
+
+      Condition = {
+        StringEquals = {
+          "aws:SourceAccount" = data.aws_caller_identity.current.account_id
+        }
+
+        ArnLike = {
+          "aws:SourceArn" = aws_s3_bucket.this.arn
+        }
+      }
+    }]
+  })
+}
+
+# Enable server access logging on the clinical-data bucket.
+resource "aws_s3_bucket_logging" "this" {
+  bucket        = aws_s3_bucket.this.id
+  target_bucket = var.access_log_bucket_name
+  target_prefix = "clinical-data/"
+
+  depends_on = [
+    aws_s3_bucket_policy.access_logs
+  ]
 }

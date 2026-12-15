@@ -26,3 +26,9 @@ variable "tags" {
   type    = map(string)
   default = {}
 }
+
+variable "kms_key_arn" {
+  description = "KMS key ARN used to encrypt VPC Flow Logs"
+  type        = string
+  nullable    = false
+}
