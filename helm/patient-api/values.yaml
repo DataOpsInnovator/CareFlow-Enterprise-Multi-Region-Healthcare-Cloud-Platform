@@ -1,7 +1,7 @@
 replicaCount: 2
 
 image:
-  repository: REPLACE_WITH_ECR_REGISTRY/careflow-patient-api
+  repository: REPLACE_WITH_ECR_REGISTRY/careflow/patient-api
   tag: "sha-REPLACE_WITH_GIT_SHA"
   pullPolicy: IfNotPresent
 
