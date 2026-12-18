@@ -3,7 +3,7 @@ SHELL := /usr/bin/env bash
 
 validate: fmt terraform-validate helm-lint security test
 fmt:
-	terraform fmt -recursive -check terraform || true
+	terraform fmt -recursive -check terraform
 terraform-validate:
 	./scripts/terraform-validate.sh
 helm-lint:

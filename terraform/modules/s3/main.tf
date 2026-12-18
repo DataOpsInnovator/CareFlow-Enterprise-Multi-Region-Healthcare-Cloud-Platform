@@ -1,6 +1,10 @@
 data "aws_caller_identity" "current" {}
 
 resource "aws_s3_bucket" "this" {
+  # CKV_AWS_144: This shared module provisions both the primary source bucket
+  # (replication is configured in terraform/live/primary) and the secondary
+  # destination bucket (receives replicas from the primary region).
+  #checkov:skip=CKV_AWS_144:Replication is configured at the primary stack; this module also provisions the secondary replication destination.
   bucket              = var.name
   object_lock_enabled = var.object_lock
   tags                = var.tags
@@ -12,6 +16,12 @@ resource "aws_s3_bucket_versioning" "this" {
   versioning_configuration {
     status = "Enabled"
   }
+}
+
+resource "aws_s3_bucket_notification" "eventbridge" {
+  bucket      = aws_s3_bucket.this.id
+  eventbridge = true
+  depends_on  = [aws_s3_bucket_versioning.this]
 }
 
 resource "aws_s3_bucket_server_side_encryption_configuration" "this" {
@@ -65,6 +75,11 @@ resource "aws_s3_bucket_lifecycle_configuration" "this" {
 
     noncurrent_version_expiration {
       noncurrent_days = 365
+    }
+
+    # Remove abandoned multipart uploads to control storage costs.
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 7
     }
   }
 }

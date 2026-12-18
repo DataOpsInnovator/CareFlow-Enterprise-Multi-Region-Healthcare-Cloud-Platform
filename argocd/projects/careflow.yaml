@@ -1,7 +1,18 @@
 apiVersion: argoproj.io/v1alpha1
 kind: AppProject
-metadata: {name: careflow, namespace: argocd}
+metadata:
+  name: careflow
+  namespace: argocd
 spec:
-  sourceRepos: ["REPLACE_WITH_GIT_REPOSITORY_URL"]
-  destinations: [{namespace: careflow, server: https://kubernetes.default.svc}]
-  clusterResourceWhitelist: [{group: "", kind: Namespace}, {group: networking.k8s.io, kind: NetworkPolicy}]
+  sourceRepos:
+    - https://github.com/DataOpsInnovator/CareFlow-Enterprise-Multi-Region-Healthcare-Cloud-Platform.git
+  destinations:
+    - namespace: patient-api
+      server: https://kubernetes.default.svc
+    - namespace: careflow
+      server: https://kubernetes.default.svc
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+    - group: networking.k8s.io
+      kind: NetworkPolicy

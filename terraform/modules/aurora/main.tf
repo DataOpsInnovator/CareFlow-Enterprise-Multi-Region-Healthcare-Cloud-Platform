@@ -1,9 +1,9 @@
 data "aws_partition" "current" {}
 
 data "aws_rds_engine_version" "postgres" {
-  engine                 = "aurora-postgresql"
-  parameter_group_family = var.parameter_group_family
-  latest                 = true
+  engine  = "aurora-postgresql"
+  version = "16"
+  latest  = true
 }
 
 resource "aws_security_group" "db" {
@@ -72,6 +72,13 @@ resource "aws_rds_cluster" "this" {
   skip_final_snapshot                 = false
   final_snapshot_identifier           = "${var.name}-final"
   tags                                = var.tags
+
+  lifecycle {
+    precondition {
+      condition     = data.aws_rds_engine_version.postgres.parameter_group_family == var.parameter_group_family
+      error_message = "The selected Aurora PostgreSQL engine version must match the configured parameter group family."
+    }
+  }
 }
 
 resource "aws_iam_role" "monitoring" {

@@ -38,18 +38,6 @@ module "aurora" {
   parameter_group_family   = "aurora-postgresql16"
   tags                     = local.tags
 }
-module "clinical_queue" {
-  source      = "../../modules/sqs"
-  name        = "${local.name}-clinical-events"
-  kms_key_arn = module.kms.key_arn
-  tags        = local.tags
-}
-module "event_bus" {
-  source           = "../../modules/eventbridge"
-  name             = "${local.name}-events"
-  target_queue_arn = module.clinical_queue.queue_arn
-  tags             = local.tags
-}
 module "clinical_data" {
   source                 = "../../modules/s3"
   name                   = var.clinical_data_bucket
@@ -57,6 +45,20 @@ module "clinical_data" {
   access_log_bucket_name = var.access_log_bucket_name
   object_lock            = true
   tags                   = local.tags
+}
+module "clinical_queue" {
+  source      = "../../modules/sqs"
+  name        = "${local.name}-clinical-events"
+  kms_key_arn = module.kms.key_arn
+  tags        = local.tags
+}
+module "event_bus" {
+  source               = "../../modules/eventbridge"
+  name                 = "${local.name}-events"
+  target_queue_arn     = module.clinical_queue.queue_arn
+  target_queue_url     = module.clinical_queue.queue_url
+  clinical_bucket_name = module.clinical_data.bucket_name
+  tags                 = local.tags
 }
 module "patient_api_ecr" {
   source      = "../../modules/ecr"

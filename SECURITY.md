@@ -10,9 +10,9 @@ Do **not** submit real patient information, credentials, API tokens, private key
 
 Please report suspected vulnerabilities privately through GitHub Security Advisories for this repository:
 
-`https://github.com/REPLACE_WITH_GITHUB_ORG/careflow-enterprise-platform/security/advisories/new`
+https://github.com/DataOpsInnovator/CareFlow-Enterprise-Multi-Region-Healthcare-Cloud-Platform/security/advisories/new
 
-If private reporting is not available in your fork, contact the repository owner through the contact mechanism associated with the GitHub profile.
+If private reporting is not enabled for this repository, contact the repository owner through the contact mechanism associated with the GitHub profile.
 
 ### Include
 
@@ -26,7 +26,7 @@ Do not publicly disclose an unpatched vulnerability.
 
 ## Secret handling
 
-The repository intentionally ignores `.env`, Terraform state, private keys and non-example Terraform variable files. Use GitHub Actions OIDC and your organization's secret-management controls rather than long-lived cloud credentials.
+The repository intentionally ignores .env files, Terraform state, private keys and non-example Terraform variable files. Use GitHub Actions OIDC and your organization's secret-management controls rather than long-lived cloud credentials.
 
 ## Security baseline
 
