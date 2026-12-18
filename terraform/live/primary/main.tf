@@ -7,12 +7,14 @@ locals {
     DataClassification = "synthetic-healthcare"
   })
 }
+
 module "kms" {
   source       = "../../modules/kms"
   name         = "${local.name}-data"
   multi_region = true
   tags         = local.tags
 }
+
 module "vpc" {
   source           = "../../modules/vpc"
   name             = local.name
@@ -24,6 +26,7 @@ module "vpc" {
   kms_key_arn      = module.kms.key_arn
   tags             = local.tags
 }
+
 module "eks" {
   source         = "../../modules/eks"
   name           = local.name
@@ -33,6 +36,7 @@ module "eks" {
   access_entries = var.eks_access_entries
   tags           = local.tags
 }
+
 module "aurora" {
   source                   = "../../modules/aurora"
   name                     = "${local.name}-db"
@@ -43,6 +47,7 @@ module "aurora" {
   parameter_group_family   = "aurora-postgresql16"
   tags                     = local.tags
 }
+
 module "clinical_data" {
   source                 = "../../modules/s3"
   name                   = var.clinical_data_bucket
@@ -51,12 +56,14 @@ module "clinical_data" {
   object_lock            = true
   tags                   = local.tags
 }
+
 module "clinical_queue" {
   source      = "../../modules/sqs"
   name        = "${local.name}-clinical-events"
   kms_key_arn = module.kms.key_arn
   tags        = local.tags
 }
+
 module "event_bus" {
   source               = "../../modules/eventbridge"
   name                 = "${local.name}-events"
@@ -188,6 +195,7 @@ module "patient_api_ecr" {
   kms_key_arn = module.kms.key_arn
   tags        = local.tags
 }
+
 module "worker_ecr" {
   source      = "../../modules/ecr"
   name        = "careflow/event-worker"
