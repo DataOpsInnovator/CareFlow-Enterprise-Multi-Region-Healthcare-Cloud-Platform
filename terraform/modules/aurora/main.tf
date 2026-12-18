@@ -1,9 +1,9 @@
 data "aws_partition" "current" {}
 
 data "aws_rds_engine_version" "postgres" {
-  engine                 = "aurora-postgresql"
-  parameter_group_family = var.parameter_group_family
-  latest                 = true
+  engine  = "aurora-postgresql"
+  version = "16"
+  latest  = true
 }
 
 resource "aws_security_group" "db" {
