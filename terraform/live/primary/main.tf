@@ -99,7 +99,9 @@ data "aws_iam_policy_document" "s3_replication" {
     actions = [
       "s3:GetObjectVersionForReplication",
       "s3:GetObjectVersionAcl",
-      "s3:GetObjectVersionTagging"
+      "s3:GetObjectVersionTagging",
+      "s3:GetObjectRetention",
+      "s3:GetObjectLegalHold"
     ]
     resources = ["${module.clinical_data.bucket_arn}/*"]
   }
@@ -110,7 +112,9 @@ data "aws_iam_policy_document" "s3_replication" {
     actions = [
       "s3:ReplicateObject",
       "s3:ReplicateDelete",
-      "s3:ReplicateTags"
+      "s3:ReplicateTags",
+      "s3:PutObjectRetention",
+      "s3:PutObjectLegalHold"
     ]
     resources = ["${data.aws_s3_bucket.clinical_data_replica.arn}/*"]
   }
