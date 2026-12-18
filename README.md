@@ -157,7 +157,6 @@ See [`docs/architecture/overview.md`](docs/architecture/overview.md), [`docs/arc
 Then:
 
 ```bash
-cp .env.example .env
 make validate
 make test
 ```
@@ -183,7 +182,7 @@ The repository separates validation, infrastructure planning, security gates, co
 - **DR test:** scheduled/manual operational readiness check using an approved AWS role.
 - **Teardown:** explicit manual destruction workflow with a confirmation gate.
 
-For a public portfolio, replace `REPLACE_WITH_GITHUB_ORG` in badges and `CODEOWNERS`, then configure GitHub Environments and AWS OIDC trust before enabling AWS-backed workflows.
+Before enabling AWS-backed workflows, replace the ownership placeholders in `CODEOWNERS` with real GitHub usernames or teams, then configure GitHub Environments and AWS OIDC trust.
 
 ---
 
