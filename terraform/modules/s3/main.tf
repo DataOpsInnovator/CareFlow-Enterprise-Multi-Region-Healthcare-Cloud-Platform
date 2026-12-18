@@ -1,6 +1,10 @@
 data "aws_caller_identity" "current" {}
 
 resource "aws_s3_bucket" "this" {
+  # CKV_AWS_144: This shared module provisions both the primary source bucket
+  # (replication is configured in terraform/live/primary) and the secondary
+  # destination bucket (receives replicas from the primary region).
+  #checkov:skip=CKV_AWS_144:Replication is configured at the primary stack; this module also provisions the secondary replication destination.
   bucket              = var.name
   object_lock_enabled = var.object_lock
   tags                = var.tags
