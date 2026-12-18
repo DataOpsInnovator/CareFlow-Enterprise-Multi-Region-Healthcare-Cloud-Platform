@@ -53,11 +53,126 @@ module "clinical_queue" {
   tags        = local.tags
 }
 module "event_bus" {
-  source           = "../../modules/eventbridge"
-  name             = "${local.name}-events"
-  target_queue_arn = module.clinical_queue.queue_arn
-  tags             = local.tags
+  source               = "../../modules/eventbridge"
+  name                 = "${local.name}-events"
+  target_queue_arn     = module.clinical_queue.queue_arn
+  target_queue_url     = module.clinical_queue.queue_url
+  clinical_bucket_name = module.clinical_data.bucket_name
+  tags                 = local.tags
 }
+
+# The destination bucket and its KMS key are created by the secondary
+# regional state. This state owns only the source-side replication role/rule.
+data "aws_s3_bucket" "clinical_data_replica" {
+  provider = aws.replica
+  bucket   = var.replica_clinical_data_bucket
+}
+
+data "aws_iam_policy_document" "s3_replication_assume_role" {
+  statement {
+    effect  = "Allow"
+    actions = ["sts:AssumeRole"]
+    principals {
+      type        = "Service"
+      identifiers = ["s3.amazonaws.com"]
+    }
+  }
+}
+
+resource "aws_iam_role" "s3_replication" {
+  name               = "${local.name}-s3-replication"
+  assume_role_policy = data.aws_iam_policy_document.s3_replication_assume_role.json
+  tags               = local.tags
+}
+
+data "aws_iam_policy_document" "s3_replication" {
+  statement {
+    sid       = "ReadSourceBucketConfiguration"
+    effect    = "Allow"
+    actions   = ["s3:GetReplicationConfiguration", "s3:ListBucket"]
+    resources = [module.clinical_data.bucket_arn]
+  }
+
+  statement {
+    sid    = "ReadSourceObjectVersions"
+    effect = "Allow"
+    actions = [
+      "s3:GetObjectVersionForReplication",
+      "s3:GetObjectVersionAcl",
+      "s3:GetObjectVersionTagging"
+    ]
+    resources = ["${module.clinical_data.bucket_arn}/*"]
+  }
+
+  statement {
+    sid    = "WriteReplicaObjects"
+    effect = "Allow"
+    actions = [
+      "s3:ReplicateObject",
+      "s3:ReplicateDelete",
+      "s3:ReplicateTags"
+    ]
+    resources = ["${data.aws_s3_bucket.clinical_data_replica.arn}/*"]
+  }
+
+  statement {
+    sid       = "DecryptSourceObjects"
+    effect    = "Allow"
+    actions   = ["kms:Decrypt"]
+    resources = [module.kms.key_arn]
+  }
+
+  statement {
+    sid    = "EncryptReplicaObjects"
+    effect = "Allow"
+    actions = ["kms:Encrypt", "kms:GenerateDataKey"]
+    resources = [var.replica_kms_key_arn]
+  }
+}
+
+resource "aws_iam_role_policy" "s3_replication" {
+  name   = "${local.name}-s3-replication"
+  role   = aws_iam_role.s3_replication.id
+  policy = data.aws_iam_policy_document.s3_replication.json
+}
+
+resource "aws_s3_bucket_replication_configuration" "clinical_data" {
+  bucket = module.clinical_data.bucket_name
+  role   = aws_iam_role.s3_replication.arn
+
+  rule {
+    id       = "replicate-clinical-data-to-us-west-2"
+    priority = 1
+    status   = "Enabled"
+
+    filter {}
+
+    delete_marker_replication {
+      status = "Disabled"
+    }
+
+    source_selection_criteria {
+      sse_kms_encrypted_objects {
+        status = "Enabled"
+      }
+    }
+
+    destination {
+      bucket        = data.aws_s3_bucket.clinical_data_replica.arn
+      storage_class = "STANDARD"
+
+      encryption_configuration {
+        replica_kms_key_id = var.replica_kms_key_arn
+      }
+    }
+  }
+
+  depends_on = [
+    aws_iam_role_policy.s3_replication,
+    module.clinical_data
+  ]
+}
+
 module "patient_api_ecr" {
   source      = "../../modules/ecr"
   name        = "careflow/patient-api"
