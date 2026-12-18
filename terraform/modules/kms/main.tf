@@ -5,15 +5,34 @@ resource "aws_kms_key" "this" {
   # Workload-specific permissions remain scoped in the consuming modules.
   policy = jsonencode({
     Version = "2012-10-17"
-    Statement = [{
-      Sid    = "EnableIAMUserPermissions"
-      Effect = "Allow"
-      Principal = {
-        AWS = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:root"
+    Statement = [
+      {
+        Sid    = "EnableIAMUserPermissions"
+        Effect = "Allow"
+        Principal = {
+          AWS = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:root"
+        }
+        Action   = "kms:*"
+        Resource = "*"
+      },
+      {
+        Sid    = "AllowEventBridgeForEncryptedSqsQueues"
+        Effect = "Allow"
+        Principal = {
+          Service = "events.amazonaws.com"
+        }
+        Action = [
+          "kms:Decrypt",
+          "kms:GenerateDataKey"
+        ]
+        Resource = "*"
+        Condition = {
+          StringEquals = {
+            "aws:SourceAccount" = data.aws_caller_identity.current.account_id
+          }
+        }
       }
-      Action   = "kms:*"
-      Resource = "*"
-    }]
+    ]
   })
   description             = var.description
   deletion_window_in_days = 30
