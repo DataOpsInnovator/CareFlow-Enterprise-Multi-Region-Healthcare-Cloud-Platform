@@ -1,6 +1,11 @@
 locals {
   name = "careflow-${var.environment}-${var.region_short}"
-  tags = merge(var.tags, { Project = "careflow", Environment = var.environment, ManagedBy = "terraform", DataClassification = "synthetic-healthcare" })
+  tags = merge(var.tags, {
+    Project           = "careflow"
+    Environment       = var.environment
+    ManagedBy         = "terraform"
+    DataClassification = "synthetic-healthcare"
+  })
 }
 module "kms" {
   source       = "../../modules/kms"
