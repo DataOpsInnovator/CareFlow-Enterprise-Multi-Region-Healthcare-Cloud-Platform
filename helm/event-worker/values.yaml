@@ -1,6 +1,6 @@
 replicaCount: 2
 image:
-  repository: REPLACE_WITH_ECR_REGISTRY/event-worker
+  repository: REPLACE_WITH_ECR_REGISTRY/careflow/event-worker
   tag: sha-REPLACE_WITH_GIT_SHA
 resources:
   requests: {cpu: 100m, memory: 128Mi}
