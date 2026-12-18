@@ -14,6 +14,12 @@ resource "aws_s3_bucket_versioning" "this" {
   }
 }
 
+resource "aws_s3_bucket_notification" "eventbridge" {
+  bucket      = aws_s3_bucket.this.id
+  eventbridge = true
+  depends_on  = [aws_s3_bucket_versioning.this]
+}
+
 resource "aws_s3_bucket_server_side_encryption_configuration" "this" {
   bucket = aws_s3_bucket.this.id
 
