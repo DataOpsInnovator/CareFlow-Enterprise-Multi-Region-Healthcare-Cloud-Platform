@@ -54,6 +54,9 @@ module "clinical_data" {
   kms_key_arn            = module.kms.key_arn
   access_log_bucket_name = var.access_log_bucket_name
   object_lock            = true
+  replica_bucket_arn     = data.aws_s3_bucket.clinical_data_replica.arn
+  replica_kms_key_arn    = var.replica_kms_key_arn
+  source_kms_key_arn     = module.kms.key_arn
   tags                   = local.tags
 }
 
