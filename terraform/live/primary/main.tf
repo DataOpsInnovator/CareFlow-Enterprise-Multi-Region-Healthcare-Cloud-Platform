@@ -44,6 +44,9 @@ module "clinical_data" {
   kms_key_arn            = module.kms.key_arn
   access_log_bucket_name = var.access_log_bucket_name
   object_lock            = true
+  replica_bucket_arn     = data.aws_s3_bucket.clinical_data_replica.arn
+  replica_kms_key_arn    = var.replica_kms_key_arn
+  source_kms_key_arn     = module.kms.key_arn
   tags                   = local.tags
 }
 module "clinical_queue" {
@@ -58,6 +61,13 @@ module "event_bus" {
   target_queue_arn = module.clinical_queue.queue_arn
   tags             = local.tags
 }
+
+# The destination bucket and its KMS key are managed in the secondary region.
+data "aws_s3_bucket" "clinical_data_replica" {
+  provider = aws.replica
+  bucket   = var.replica_clinical_data_bucket
+}
+
 module "patient_api_ecr" {
   source      = "../../modules/ecr"
   name        = "careflow/patient-api"

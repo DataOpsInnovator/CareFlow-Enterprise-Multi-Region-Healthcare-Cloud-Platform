@@ -10,6 +10,15 @@ provider "aws" {
     tags = var.tags
   }
 }
+
+provider "aws" {
+  alias  = "replica"
+  region = "us-west-2"
+  default_tags {
+    tags = var.tags
+  }
+}
+
 variable "aws_region" {
   type = string
 }
