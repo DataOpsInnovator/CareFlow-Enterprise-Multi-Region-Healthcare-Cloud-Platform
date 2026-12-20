@@ -11,6 +11,7 @@ provider "aws" {
   }
 }
 
+# The replication destination is managed in the secondary regional state.
 provider "aws" {
   alias  = "replica"
   region = "us-west-2"

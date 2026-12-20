@@ -9,15 +9,28 @@ spec:
         elements:
           - name: patient-api
             path: helm/patient-api
+            namespace: patient-api
+          - name: clinical-integrator
+            path: helm/clinical-integrator
+            namespace: careflow
+          - name: event-worker
+            path: helm/event-worker
+            namespace: careflow
   template:
     metadata:
       name: "careflow-{{name}}"
     spec:
-      project: default
+      project: careflow
       source:
-        repoURL: https://github.com/example/careflow-multiregion-platform.git
+        repoURL: https://github.com/DataOpsInnovator/CareFlow-Enterprise-Multi-Region-Healthcare-Cloud-Platform.git
         targetRevision: main
         path: "{{path}}"
       destination:
         server: https://kubernetes.default.svc
-        namespace: "{{name}}"
+        namespace: "{{namespace}}"
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true

@@ -1,6 +1,8 @@
 data "aws_caller_identity" "current" {}
 
 resource "aws_kms_key" "this" {
+  # Allow the owning account to delegate key permissions through IAM.
+  # Workload-specific permissions remain scoped in the consuming modules.
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [

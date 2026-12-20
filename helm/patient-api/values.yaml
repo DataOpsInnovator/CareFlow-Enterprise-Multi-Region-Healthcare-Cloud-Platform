@@ -1,8 +1,8 @@
 replicaCount: 2
 
 image:
-  repository: ghcr.io/example/careflow-patient-api
-  tag: "0.1.0"
+  repository: REPLACE_WITH_ECR_REGISTRY/careflow/patient-api
+  tag: "sha-REPLACE_WITH_GIT_SHA"
   pullPolicy: IfNotPresent
 
 service:
