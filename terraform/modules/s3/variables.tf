@@ -17,3 +17,21 @@ variable "access_log_bucket_name" {
   type        = string
   nullable    = false
 }
+
+variable "replica_bucket_arn" {
+  description = "ARN of the destination bucket for cross-region replication"
+  type        = string
+  default     = null
+}
+
+variable "replica_kms_key_arn" {
+  description = "ARN of the destination bucket's replica KMS key"
+  type        = string
+  default     = null
+}
+
+variable "source_kms_key_arn" {
+  description = "ARN of the source bucket's KMS key"
+  type        = string
+  default     = null
+}
