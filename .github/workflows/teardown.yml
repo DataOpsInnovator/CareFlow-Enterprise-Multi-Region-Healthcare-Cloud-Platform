@@ -4,22 +4,58 @@ on:
   workflow_dispatch:
     inputs:
       environment:
-        description: Environment to destroy
+        description: Environment to destroy (only dev is currently supported)
+        type: choice
+        options:
+          - dev
         required: true
         default: dev
       confirm:
         description: Type DESTROY to authorize
+        type: string
         required: true
 
 permissions:
   contents: read
+  id-token: write
+
+concurrency:
+  group: terraform-teardown-${{ inputs.environment }}
+  cancel-in-progress: false
 
 jobs:
   destroy:
-    if: ${{ github.event.inputs.confirm == 'DESTROY' }}
-    runs-on: ubuntu-latest
+    if: ${{ inputs.confirm == 'DESTROY' && inputs.environment == 'dev' }}
+    runs-on: ubuntu-24.04
+    environment: ${{ inputs.environment }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: hashicorp/setup-terraform@v4
-      - run: terraform -chdir=terraform/live/dev init
-      - run: terraform -chdir=terraform/live/dev destroy -auto-approve
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Require environment-scoped AWS configuration
+        env:
+          AWS_ROLE_ARN: ${{ secrets.AWS_GITHUB_ROLE_ARN }}
+          AWS_REGION: ${{ vars.AWS_REGION }}
+        run: |
+          set -euo pipefail
+          test -n "$AWS_ROLE_ARN" || { echo 'AWS_GITHUB_ROLE_ARN must be configured as an environment secret.' >&2; exit 1; }
+          test -n "$AWS_REGION" || { echo 'AWS_REGION must be configured as an environment variable.' >&2; exit 1; }
+          test "${{ inputs.environment }}" = "dev"
+
+      - name: Configure short-lived AWS credentials
+        uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ secrets.AWS_GITHUB_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          role-session-name: github-terraform-teardown
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: 1.9.8
+
+      - name: Initialize Terraform
+        run: terraform -chdir=terraform/live/dev init
+
+      - name: Destroy development environment
+        run: terraform -chdir=terraform/live/dev destroy -auto-approve

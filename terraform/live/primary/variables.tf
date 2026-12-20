@@ -23,6 +23,14 @@ variable "database_subnets" {
 variable "clinical_data_bucket" {
   type = string
 }
+variable "replica_clinical_data_bucket" {
+  description = "Existing clinical-data bucket managed by the secondary us-west-2 Terraform state"
+  type        = string
+}
+variable "replica_kms_key_arn" {
+  description = "KMS key ARN used by the secondary clinical-data bucket"
+  type        = string
+}
 variable "eks_access_entries" {
   type    = any
   default = {}
