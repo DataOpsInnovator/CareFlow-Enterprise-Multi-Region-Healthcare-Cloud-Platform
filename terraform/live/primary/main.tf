@@ -1,9 +1,9 @@
 locals {
   name = "careflow-${var.environment}-${var.region_short}"
   tags = merge(var.tags, {
-    Project           = "careflow"
-    Environment       = var.environment
-    ManagedBy         = "terraform"
+    Project            = "careflow"
+    Environment        = var.environment
+    ManagedBy          = "terraform"
     DataClassification = "synthetic-healthcare"
   })
 }
@@ -139,9 +139,9 @@ data "aws_iam_policy_document" "s3_replication" {
   }
 
   statement {
-    sid    = "EncryptReplicaObjects"
-    effect = "Allow"
-    actions = ["kms:Encrypt", "kms:GenerateDataKey"]
+    sid       = "EncryptReplicaObjects"
+    effect    = "Allow"
+    actions   = ["kms:Encrypt", "kms:GenerateDataKey"]
     resources = [var.replica_kms_key_arn]
   }
 }

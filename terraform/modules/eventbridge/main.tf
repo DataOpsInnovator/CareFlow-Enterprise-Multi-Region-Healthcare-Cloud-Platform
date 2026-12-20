@@ -18,11 +18,11 @@ resource "aws_cloudwatch_event_target" "sqs" {
 
 # S3 publishes EventBridge notifications to the account's default event bus.
 resource "aws_cloudwatch_event_rule" "clinical_bucket" {
-  name          = "${var.name}-s3-clinical-data"
+  name = "${var.name}-s3-clinical-data"
   event_pattern = jsonencode({
-    source         = ["aws.s3"]
+    source        = ["aws.s3"]
     "detail-type" = ["Object Created", "Object Deleted"]
-    detail         = {
+    detail = {
       bucket = {
         name = [var.clinical_bucket_name]
       }
