@@ -1,32 +1,67 @@
 name: dr-test
-on: {workflow_dispatch: {}, schedule: [{cron: "0 13 1 */3 *"}]}
-permissions: {contents: read, id-token: write}
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 13 1 */3 *"
+
+permissions:
+  contents: read
+  id-token: write
+
 jobs:
   validate-dr:
-    # AWS_DR_TEST_ENABLED must be a REPOSITORY variable. Job-level "if" is
-    # evaluated before the runner declares the dr-test environment, so an
-    # environment-level variable is not available here.
+    # Opt in only after configuring the OIDC role ARN secret
+    # and validating the AWS IAM trust policy.
     if: ${{ vars.AWS_DR_TEST_ENABLED == 'true' }}
     runs-on: ubuntu-latest
     environment: dr-test
+
     steps:
-    - uses: actions/checkout@v5
-    - name: Validate AWS OIDC role configuration
-      shell: bash
-      env:
-        AWS_DR_TEST_ROLE_ARN: ${{ secrets.AWS_DR_TEST_ROLE_ARN }}
-      run: |
-        if [[ -z "$AWS_DR_TEST_ROLE_ARN" ]]; then
-          echo "::error::Missing AWS_DR_TEST_ROLE_ARN secret in the dr-test environment."
-          exit 1
-        fi
-        if [[ ! "$AWS_DR_TEST_ROLE_ARN" =~ ^arn:aws:iam::[0-9]{12}:role/.+ ]]; then
-          echo "::error::AWS_DR_TEST_ROLE_ARN must be a valid IAM role ARN."
-          exit 1
-        fi
-    - uses: aws-actions/configure-aws-credentials@v5
-      with:
-        role-to-assume: ${{ secrets.AWS_DR_TEST_ROLE_ARN }}
-        aws-region: us-east-1
-        role-session-name: github-dr-readiness
-    - run: ./scripts/dr-readiness.sh
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Diagnose GitHub OIDC Claims
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          RESPONSE=$(curl -fsS \
+            -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=sts.amazonaws.com")
+
+          TOKEN=$(jq -r '.value' <<< "$RESPONSE")
+
+          python3 -c '
+          import sys, json, base64
+
+          token = sys.stdin.read().strip()
+          payload = token.split(".")[1]
+          payload += "=" * (-len(payload) % 4)
+
+          claims = json.loads(
+              base64.urlsafe_b64decode(payload)
+          )
+
+          print(json.dumps({
+              "sub": claims.get("sub"),
+              "aud": claims.get("aud"),
+              "repository_id": claims.get("repository_id"),
+              "repository_owner_id": claims.get("repository_owner_id")
+          }, indent=2))
+          ' <<< "$TOKEN"
+
+          unset TOKEN RESPONSE
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ secrets.AWS_DR_TEST_ROLE_ARN }}
+          aws-region: us-east-1
+          role-session-name: github-dr-readiness
+
+      - name: Verify AWS Identity
+        run: aws sts get-caller-identity
+
+      - name: Run DR Readiness Validation
+        run: ./scripts/dr-readiness.sh
