@@ -20,6 +20,8 @@ concurrency:
 
 jobs:
   image:
+    # Opt in only after configuring the OIDC role and ECR secrets and validating the IAM trust policy.
+    if: ${{ vars.AWS_CONTAINER_BUILD_ENABLED == 'true' }}
     name: Build ${{ matrix.service }}
     runs-on: ubuntu-24.04
     strategy:
@@ -29,6 +31,15 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v5
+
+      - name: Require AWS container build configuration
+        env:
+          AWS_ROLE_ARN: ${{ secrets.AWS_GITHUB_ROLE_ARN }}
+          ECR_REGISTRY: ${{ secrets.ECR_REGISTRY }}
+        run: |
+          set -euo pipefail
+          test -n "$AWS_ROLE_ARN" || { echo 'AWS_GITHUB_ROLE_ARN must be configured as a repository secret.' >&2; exit 1; }
+          test -n "$ECR_REGISTRY" || { echo 'ECR_REGISTRY must be configured as a repository secret.' >&2; exit 1; }
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v5
