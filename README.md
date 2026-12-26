@@ -184,6 +184,8 @@ The repository separates validation, infrastructure planning, security gates, co
 
 Before enabling AWS-backed workflows, replace the ownership placeholders in `CODEOWNERS` with real GitHub usernames or teams, then configure GitHub Environments and AWS OIDC trust.
 
+Container builds require the repository variable `AWS_CONTAINER_BUILD_ENABLED=true`, the `AWS_GITHUB_ROLE_ARN` secret, and the `ECR_REGISTRY` secret. They remain disabled until this configuration is present.
+
 ---
 
 ## Security model
