@@ -8,9 +8,9 @@ is available.
 
 - [ ] Confirm `main` is synchronized with `origin/main`.
 - [ ] Resolve outstanding local Git merge or rebase conflicts.
-- [ ] Confirm `.github/CODEOWNERS` identifies the actual repository owner.
-- [ ] Remove obsolete or duplicate CODEOWNERS files.
-- [ ] Select and add the root `LICENSE`.
+- [x] Confirm `.github/CODEOWNERS` identifies the actual repository owner (`@DataOpsInnovator`).
+- [x] Remove obsolete or duplicate CODEOWNERS files; `.github/CODEOWNERS` is canonical.
+- [x] Select and add the root `LICENSE` using Apache-2.0.
 - [ ] Review `CHANGELOG.md` and set the release date only when publishing.
 - [ ] Replace remaining repository placeholders.
 - [ ] Review README links, badges, and repository paths.
