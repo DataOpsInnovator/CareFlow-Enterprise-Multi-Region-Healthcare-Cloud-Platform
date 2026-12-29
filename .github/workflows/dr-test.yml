@@ -16,17 +16,7 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
-
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
-        with:
-          role-to-assume: ${{ secrets.AWS_DR_TEST_ROLE_ARN }}
-          aws-region: us-east-1
-          role-session-name: GitHubActionsDRTest
-
-      - name: Run DR readiness check
-        run: ./scripts/dr-readiness.sh
+        uses: actions/checkout@v5
 
       - name: Diagnose GitHub OIDC Claims
         shell: bash
@@ -53,6 +43,7 @@ jobs:
           print(json.dumps({
               "sub": claims.get("sub"),
               "aud": claims.get("aud"),
+              "repository": claims.get("repository"),
               "repository_id": claims.get("repository_id"),
               "repository_owner_id": claims.get("repository_owner_id")
           }, indent=2))
@@ -60,15 +51,15 @@ jobs:
 
           unset TOKEN RESPONSE
 
-      - name: Configure AWS Credentials
+      - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v5
         with:
           role-to-assume: ${{ secrets.AWS_DR_TEST_ROLE_ARN }}
           aws-region: us-east-1
-          role-session-name: github-dr-readiness
+          role-session-name: GitHubActionsDRTest
 
-      - name: Verify AWS Identity
+      - name: Verify AWS identity
         run: aws sts get-caller-identity
 
-      - name: Run DR Readiness Validation
+      - name: Run DR readiness check
         run: ./scripts/dr-readiness.sh
