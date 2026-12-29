@@ -130,7 +130,7 @@ See [`docs/architecture/overview.md`](docs/architecture/overview.md), [`docs/arc
 │   ├── live/                   # Environment/regional entry points
 │   └── modules/                # Reusable infrastructure modules
 ├── tests/                      # Unit, policy, integration, load, resilience and DR tests
-├── CODEOWNERS
+├── .github/CODEOWNERS
 ├── CONTRIBUTING.md
 ├── SECURITY.md
 ├── VALIDATION.md
@@ -182,7 +182,7 @@ The repository separates validation, infrastructure planning, security gates, co
 - **DR test:** scheduled/manual operational readiness check using an approved AWS role.
 - **Teardown:** explicit manual destruction workflow with a confirmation gate.
 
-Before enabling AWS-backed workflows, replace the ownership placeholders in `CODEOWNERS` with real GitHub usernames or teams, then configure GitHub Environments and AWS OIDC trust.
+Repository ownership is configured in [`.github/CODEOWNERS`](.github/CODEOWNERS). Before enabling AWS-backed workflows, configure the required GitHub Environments and verify the AWS OIDC trust policies for this repository.
 
 Container builds require the repository variable `AWS_CONTAINER_BUILD_ENABLED=true`, the `AWS_GITHUB_ROLE_ARN` secret, and the `ECR_REGISTRY` secret. They remain disabled until this configuration is present.
 
@@ -262,4 +262,4 @@ See [`VALIDATION.md`](VALIDATION.md) for the repository-level validation perform
 
 ## License and portfolio use
 
-This repository is intended as a professional portfolio and technical case study. Review the license and third-party dependency terms before reusing components in a commercial system.
+CareFlow is licensed under the [Apache License, Version 2.0](LICENSE). The license permits use, modification, and distribution subject to its terms, including preservation of applicable notices. Review third-party dependency licenses separately before reusing components in a commercial system.
