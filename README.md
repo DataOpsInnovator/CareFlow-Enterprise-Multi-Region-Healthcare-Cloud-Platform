@@ -182,7 +182,7 @@ The repository separates validation, infrastructure planning, security gates, co
 - **DR test:** scheduled/manual operational readiness check using an approved AWS role.
 - **Teardown:** explicit manual destruction workflow with a confirmation gate.
 
-Before enabling AWS-backed workflows, replace the ownership placeholders in `CODEOWNERS` with real GitHub usernames or teams, then configure GitHub Environments and AWS OIDC trust.
+Repository ownership is configured in [`.github/CODEOWNERS`](.github/CODEOWNERS). Before enabling AWS-backed workflows, configure the required GitHub Environments and verify the AWS OIDC trust policies for this repository.
 
 Container builds require the repository variable `AWS_CONTAINER_BUILD_ENABLED=true`, the `AWS_GITHUB_ROLE_ARN` secret, and the `ECR_REGISTRY` secret. They remain disabled until this configuration is present.
 
