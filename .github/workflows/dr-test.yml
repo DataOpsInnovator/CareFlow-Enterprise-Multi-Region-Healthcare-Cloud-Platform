@@ -11,15 +11,22 @@ permissions:
 
 jobs:
   validate-dr:
-    # Opt in only after configuring the OIDC role ARN secret
-    # and validating the AWS IAM trust policy.
-    if: ${{ vars.AWS_DR_TEST_ENABLED == 'true' }}
     runs-on: ubuntu-latest
     environment: dr-test
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v5
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DR_TEST_ROLE_ARN }}
+          aws-region: us-east-1
+          role-session-name: GitHubActionsDRTest
+
+      - name: Run DR readiness check
+        run: ./scripts/dr-readiness.sh
 
       - name: Diagnose GitHub OIDC Claims
         shell: bash
