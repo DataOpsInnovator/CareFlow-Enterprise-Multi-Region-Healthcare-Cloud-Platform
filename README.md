@@ -130,7 +130,7 @@ See [`docs/architecture/overview.md`](docs/architecture/overview.md), [`docs/arc
 │   ├── live/                   # Environment/regional entry points
 │   └── modules/                # Reusable infrastructure modules
 ├── tests/                      # Unit, policy, integration, load, resilience and DR tests
-├── CODEOWNERS
+├── .github/CODEOWNERS
 ├── CONTRIBUTING.md
 ├── SECURITY.md
 ├── VALIDATION.md
@@ -262,4 +262,4 @@ See [`VALIDATION.md`](VALIDATION.md) for the repository-level validation perform
 
 ## License and portfolio use
 
-This repository is intended as a professional portfolio and technical case study. Review the license and third-party dependency terms before reusing components in a commercial system.
+CareFlow is licensed under the [Apache License, Version 2.0](LICENSE). The license permits use, modification, and distribution subject to its terms, including preservation of applicable notices. Review third-party dependency licenses separately before reusing components in a commercial system.
