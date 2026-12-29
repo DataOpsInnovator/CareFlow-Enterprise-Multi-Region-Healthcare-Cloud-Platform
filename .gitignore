@@ -1,19 +1,54 @@
+```gitignore
+# Terraform
 .terraform/
 *.tfstate
 *.tfstate.*
+*.tfplan
+*.plan
 *.tfvars
 !*.tfvars.example
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
+# Kubernetes
 .kube/
 kubeconfig
+kubeconfig.*
+
+# Environment variables and secrets
 .env
 .env.*
+!.env.example
 *.pem
 *.key
 *.crt
+*.p12
+*.pfx
+secrets.*
+!secrets.example.*
+
+# Python
 __pycache__/
 .pytest_cache/
+*.py[cod]
+.venv/
+venv/
+
+# Build artifacts
 dist/
 build/
+
+# Operating system
 .DS_Store
+Thumbs.db
+
+# Test and benchmark output
 benchmarks/results/*
 !benchmarks/results/.gitkeep
+```
