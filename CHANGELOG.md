@@ -19,8 +19,8 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 ## [1.0.0] - TBD
 
-Initial public portfolio release. Replace TBD with the publication date when
-the v1.0.0 release is actually published.
+Planned initial public portfolio release. This section is a release draft;
+replace TBD with the publication date only when v1.0.0 is actually published.
 
 ### Added
 - Multi-region AWS healthcare platform reference architecture.
